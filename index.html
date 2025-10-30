@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRunner - Terminal</title>
+
+</head>
+
+<style>
+    * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: black;
+
+        color: #00ff66;
+        font-family: 'Courier New', monospace;
+    }
+
+    .terminal {
+        border: 1px solid #00ff66;
+        padding: 10px;
+        height: 600px;
+
+        display: flex;
+        flex-direction: column;
+
+
+    }
+
+    .output {
+        flex: 1;
+    }
+
+    .input {
+
+        margin-top: 10px;
+
+        display: flex;
+        position: relative;
+
+        align-items: center;
+        gap: 5px;
+
+    }
+
+    #command-input {
+        flex: 1;
+
+        border: none;
+        background: transparent;
+        outline: none;
+
+        color: #00ff66;
+
+        font-family: inherit;
+        font-size: 1em;
+    }
+
+    .glow {
+        text-shadow: 0 0 5px #00ff66, 0 0 10px #00ff66;
+    }
+</style>
+
+<body>
+
+    <div class="terminal">
+        <div class="output" id="output">
+            <div class="glow">=== CODE RUNNER v0.1 ===</div>
+            <div>Bienvenue, agent. Tapez <strong>help</strong> pour commencer.</div>
+            <br>
+        </div>
+        <div class="input">
+            <p class="promt"><span id="dir">$/home/agent</span>></p>
+            <input type="text" id="command-input" autofocus autocomplete="off">
+        </div>
+    </div>
+
+</body>
+
+</html>
+
+<script>
+    const commandInput = document.getElementById("command-input");
+    const output = document.getElementById("output");
+
+    arborescence = {
+        "$": {
+            "home": {
+                "agent": {
+                    "desktop": {
+                        "doc1": {
+                            "fichierDoc1.txt": null,
+                        },
+                        "fichier1.txt": null,
+                        "fichier2.txt": null
+                    }
+                }
+            }
+        }
+    }
+
+    class Command {
+        ls() {
+            const files = Object.keys(currentDIR);
+            return files.join("<br>") || "";
+        }
+
+        cd(args) {
+            const folder = args[0];
+            if (folder && currentDIR[folder]) {
+                currentDIR = currentDIR[folder];
+                currentPath += "/" + folder;    
+            } else {
+                return "Dossier introuvable";
+            }
+        }
+    }
+
+
+    var currentDIR = arborescence.$.home.agent.desktop
+    var currentPath = "$/home/agent/desktop";
+
+    const cmd = new Command();
+    commandsAvailable = {
+        "ls": () => cmd.ls(),
+        "cd": (args) => cmd.cd(args)
+    }
+
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            const userInput = commandInput.value.trim().toLowerCase();
+            const userInputCMD = userInput.split(" ")[0]
+            const args = userInput.split(" ").slice(1);
+
+            commandInput.value = "";
+
+            if (userInputCMD in commandsAvailable) {
+                const result = commandsAvailable[userInputCMD](args) || "";
+
+                const div = document.createElement("div")
+
+                div.innerHTML = currentPath + "> " + userInput + "<br>";
+                div.innerHTML += result
+                output.append(div)
+
+
+            } else {
+                console.log(`Commande inconnue : ${userInput}`);
+            }
+
+        }
+    });
+
+
+</script>
